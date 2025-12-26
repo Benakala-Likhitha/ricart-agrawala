@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ricart-Agrawala Algorithm Visual Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-network-wired"></i> Ricart-Agrawala Algorithm Visual Simulator</h1>
+            <p class="subtitle">Distributed Mutual Exclusion with Lamport Timestamps</p>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="config-section">
+                <h3><i class="fas fa-sliders-h"></i> System Configuration</h3>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="numProcesses">Number of Processes:</label>
+                        <input type="range" id="numProcesses" min="3" max="8" value="4">
+                        <span id="processCount">4</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="simSpeed">Simulation Speed:</label>
+                        <input type="range" id="simSpeed" min="1" max="10" value="5">
+                        <span id="speedValue">5</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="messageDelay">Message Delay (ms):</label>
+                        <input type="range" id="messageDelay" min="0" max="2000" value="500" step="100">
+                        <span id="delayValue">500</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mode-section">
+                <h3><i class="fas fa-cogs"></i> Simulation Modes</h3>
+                <div class="buttons">
+                    <button id="stepMode" class="btn mode-btn active">
+                        <i class="fas fa-step-forward"></i> Step Mode
+                    </button>
+                    <button id="autoMode" class="btn mode-btn">
+                        <i class="fas fa-play"></i> Auto Mode
+                    </button>
+                    <button id="pauseBtn" class="btn" disabled>
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button id="resetBtn" class="btn reset-btn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="educational-section">
+                <h3><i class="fas fa-graduation-cap"></i> Educational Mode</h3>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="explainMode" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>Explain Decisions</span>
+                </div>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="showClocks">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Show Lamport Clocks</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Process Nodes Section -->
+            <div class="processes-section">
+                <h2><i class="fas fa-server"></i> Distributed Processes</h2>
+                <div class="process-grid" id="processGrid">
+                    <!-- Process nodes will be generated here -->
+                </div>
+            </div>
+
+            <!-- Critical Section -->
+            <div class="critical-section">
+                <h2><i class="fas fa-lock"></i> Critical Section</h2>
+                <div class="cs-container" id="csContainer">
+                    <div class="cs-empty" id="csEmpty">
+                        <i class="fas fa-door-open"></i>
+                        <p>Critical Section is Empty</p>
+                    </div>
+                    <div class="cs-occupied" id="csOccupied" style="display: none;">
+                        <div class="cs-process" id="csProcess">
+                            <!-- Current process in CS will appear here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="cs-info">
+                    <div class="info-item">
+                        <span class="info-label">Status:</span>
+                        <span class="info-value" id="csStatus">Available</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Safety:</span>
+                        <span class="info-value safe" id="safetyStatus">✓ Guaranteed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Flow -->
+            <div class="message-flow">
+                <h2><i class="fas fa-exchange-alt"></i> Message Flow</h2>
+                <div class="message-canvas-container">
+                    <canvas id="messageCanvas"></canvas>
+                </div>
+                <div class="message-controls">
+                    <button id="clearMessages" class="btn">
+                        <i class="fas fa-trash"></i> Clear Messages
+                    </button>
+                    <button id="toggleArrows" class="btn">
+                        <i class="fas fa-arrows-alt-h"></i> Show Arrows
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="event-log">
+            <div class="log-header">
+                <h2><i class="fas fa-clipboard-list"></i> Event Log</h2>
+                <div class="log-controls">
+                    <button id="clearLog" class="btn small-btn">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <button id="exportLog" class="btn small-btn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+            <div class="log-container">
+                <div class="log-messages" id="logMessages">
+                    <!-- Log entries will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Explanation Panel -->
+        <div class="explanation-panel" id="explanationPanel">
+            <h3><i class="fas fa-lightbulb"></i> Algorithm Explanation</h3>
+            <div class="explanation-content" id="explanationContent">
+                <p>Welcome to Ricart-Agrawala Algorithm Simulator!</p>
+                <p>Click on any process's "Request CS" button to start the simulation.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
